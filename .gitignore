@@ -1,0 +1,4 @@
+server.log
+server_verification.log
+__pycache__/
+.pytest_cache/
