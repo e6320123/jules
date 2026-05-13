@@ -1,0 +1,5 @@
+server.log
+__pycache__/
+.pytest_cache/
+screenshot.png
+/home/jules/verification/
