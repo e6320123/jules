@@ -26,13 +26,23 @@
 
         <!-- 主要內容 -->
         <main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
-            <div class="mb-8 flex justify-between items-end">
+            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-900">職缺管理面板</h1>
                     <p class="mt-2 text-sm text-gray-600">管理您的現有職缺與徵才狀況。</p>
                 </div>
-                <div id="stats" class="text-sm font-medium text-gray-500">
-                    共有 <span id="job-count" class="text-blue-600">0</span> 個職缺
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="search-input" placeholder="搜尋職稱或部門..." aria-label="搜尋職稱或部門" class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <div class="absolute left-3 top-2.5 text-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="stats" class="text-sm font-medium text-gray-500 whitespace-nowrap">
+                        共有 <span id="job-count" class="text-blue-600">0</span> 個職缺
+                    </div>
                 </div>
             </div>
 
@@ -45,21 +55,49 @@
         </main>
     </div>
 
-    <!-- 新增職缺 Modal -->
-    <div id="job-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full flex items-center justify-center">
-        <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-            <div class="mt-3 text-center">
-                <h3 class="text-lg leading-6 font-medium text-gray-900">新增職缺</h3>
-                <div class="mt-2 px-7 py-3">
-                    <input type="text" id="job-title" placeholder="職稱" class="mb-3 px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <input type="text" id="job-dept" placeholder="部門" class="mb-3 px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <input type="text" id="job-loc" placeholder="地點" class="mb-3 px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <!-- 職缺 Modal (新增/編輯) -->
+    <div id="job-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full flex items-center justify-center z-50">
+        <div class="relative mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 id="modal-title" class="text-lg leading-6 font-medium text-gray-900 text-center mb-4">新增職缺</h3>
+                <div class="mt-2 space-y-4">
+                    <input type="hidden" id="job-id">
+                    <div>
+                        <label for="job-title" class="block text-sm font-medium text-gray-700 mb-1">職稱</label>
+                        <input type="text" id="job-title" placeholder="例如：資深軟體工程師" class="px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="job-dept" class="block text-sm font-medium text-gray-700 mb-1">部門</label>
+                        <input type="text" id="job-dept" placeholder="例如：研發部" class="px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="job-loc" class="block text-sm font-medium text-gray-700 mb-1">地點</label>
+                        <input type="text" id="job-loc" placeholder="例如：台北市 或 遠端" class="px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="job-type" class="block text-sm font-medium text-gray-700 mb-1">職位類型</label>
+                            <select id="job-type" class="px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="全職">全職</option>
+                                <option value="約聘">約聘</option>
+                                <option value="實習">實習</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="job-status" class="block text-sm font-medium text-gray-700 mb-1">狀態</label>
+                            <select id="job-status" class="px-3 py-2 border rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="徵才中">徵才中</option>
+                                <option value="暫停中">暫停中</option>
+                                <option value="已結束">已結束</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-                <div class="items-center px-4 py-3">
+                <div class="flex flex-col gap-2 mt-6">
                     <button id="save-job" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
                         儲存
                     </button>
-                    <button id="close-modal" class="mt-3 px-4 py-2 bg-gray-100 text-gray-700 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    <button id="close-modal" class="px-4 py-2 bg-gray-100 text-gray-700 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-300">
                         取消
                     </button>
                 </div>
@@ -79,24 +117,42 @@
         const jobList = document.getElementById('job-list');
         const jobCount = document.getElementById('job-count');
         const modal = document.getElementById('job-modal');
+        const modalTitle = document.getElementById('modal-title');
         const addBtn = document.getElementById('add-job-btn');
         const closeBtn = document.getElementById('close-modal');
         const saveBtn = document.getElementById('save-job');
+        const searchInput = document.getElementById('search-input');
+
+        // Form Fields
+        const idField = document.getElementById('job-id');
+        const titleField = document.getElementById('job-title');
+        const deptField = document.getElementById('job-dept');
+        const locField = document.getElementById('job-loc');
+        const typeField = document.getElementById('job-type');
+        const statusField = document.getElementById('job-status');
 
         function saveToStorage() {
             localStorage.setItem('jobs', JSON.stringify(jobs));
         }
 
         function escapeHTML(str) {
-            const p = document.createElement('p');
-            p.textContent = str;
-            return p.innerHTML;
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
-        function renderJobs() {
+        function renderJobs(filteredJobs = jobs) {
             jobList.innerHTML = '';
-            jobs.forEach(job => {
-                const statusClass = job.status === '徵才中' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+            filteredJobs.forEach(job => {
+                let statusClass = 'bg-gray-100 text-gray-800';
+                if (job.status === '徵才中') statusClass = 'bg-green-100 text-green-800';
+                else if (job.status === '暫停中') statusClass = 'bg-yellow-100 text-yellow-800';
+                else if (job.status === '已結束') statusClass = 'bg-red-100 text-red-800';
+
                 const li = document.createElement('li');
                 li.className = "hover:bg-gray-50 transition";
                 li.innerHTML = `
@@ -106,16 +162,21 @@
                             <p class="mt-1 flex items-center text-sm text-gray-500">
                                 ${escapeHTML(job.dept)} · ${escapeHTML(job.loc)} · ${escapeHTML(job.type)}
                             </p>
+                            <p class="mt-1 text-xs text-gray-400">更新於 ${escapeHTML(job.date)}</p>
                         </div>
-                        <div class="flex items-center space-x-4">
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                        <div class="flex items-center space-x-3">
+                            <span class="px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
                                 ${escapeHTML(job.status)}
                             </span>
-                            <div class="text-sm text-gray-500">
-                                更新於 ${escapeHTML(job.date)}
-                            </div>
-                            <button class="delete-btn text-red-400 hover:text-red-600" data-id="${job.id}">
-                                刪除
+                            <button class="edit-btn p-1 text-blue-400 hover:text-blue-600" data-id="${job.id}" title="編輯">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                                </svg>
+                            </button>
+                            <button class="delete-btn p-1 text-red-400 hover:text-red-600" data-id="${job.id}" title="刪除">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -123,61 +184,102 @@
                 jobList.appendChild(li);
             });
 
-            // Re-attach event listeners for delete buttons
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.onclick = (e) => {
-                    const id = parseInt(e.target.getAttribute('data-id'));
-                    deleteJob(id);
-                };
-            });
-
-            jobCount.innerText = jobs.length;
+            jobCount.innerText = filteredJobs.length;
         }
 
-        function deleteJob(id) {
-            jobs = jobs.filter(j => j.id !== id);
-            saveToStorage();
-            renderJobs();
+        function updateList() {
+            const query = searchInput.value.toLowerCase();
+            const filtered = jobs.filter(job =>
+                job.title.toLowerCase().includes(query) ||
+                job.dept.toLowerCase().includes(query)
+            );
+            renderJobs(filtered);
         }
 
-        addBtn.onclick = () => modal.classList.remove('hidden');
+        function openModal(job = null) {
+            if (job) {
+                modalTitle.innerText = '編輯職缺';
+                idField.value = job.id;
+                titleField.value = job.title;
+                deptField.value = job.dept;
+                locField.value = job.loc;
+                typeField.value = job.type;
+                statusField.value = job.status;
+            } else {
+                modalTitle.innerText = '新增職缺';
+                idField.value = '';
+                titleField.value = '';
+                deptField.value = '';
+                locField.value = '';
+                typeField.value = '全職';
+                statusField.value = '徵才中';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        // Event Delegation for Edit and Delete
+        jobList.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('.edit-btn');
+            const deleteBtn = e.target.closest('.delete-btn');
+
+            if (editBtn) {
+                const id = parseInt(editBtn.getAttribute('data-id'));
+                const job = jobs.find(j => j.id === id);
+                if (job) openModal(job);
+            }
+
+            if (deleteBtn) {
+                const id = parseInt(deleteBtn.getAttribute('data-id'));
+                if (confirm('確定要刪除這個職缺嗎？')) {
+                    jobs = jobs.filter(j => j.id !== id);
+                    saveToStorage();
+                    updateList();
+                }
+            }
+        });
+
+        addBtn.onclick = () => openModal();
         closeBtn.onclick = () => modal.classList.add('hidden');
+        searchInput.oninput = () => updateList();
 
         saveBtn.onclick = () => {
-            const titleInput = document.getElementById('job-title');
-            const deptInput = document.getElementById('job-dept');
-            const locInput = document.getElementById('job-loc');
-
-            const title = titleInput.value.trim();
-            const dept = deptInput.value.trim();
-            const loc = locInput.value.trim();
+            const title = titleField.value.trim();
+            const dept = deptField.value.trim();
+            const loc = locField.value.trim();
+            const type = typeField.value;
+            const status = statusField.value;
+            const id = idField.value;
 
             if (title && dept && loc) {
-                const newJob = {
-                    id: Date.now(),
-                    title,
-                    dept,
-                    loc,
-                    type: '全職',
-                    status: '徵才中',
-                    date: new Date().toISOString().split('T')[0]
-                };
-                jobs.unshift(newJob);
+                if (id) {
+                    // Update
+                    const index = jobs.findIndex(j => j.id.toString() === id.toString());
+                    if (index !== -1) {
+                        jobs[index] = {
+                            ...jobs[index],
+                            title, dept, loc, type, status,
+                            date: new Date().toISOString().split('T')[0]
+                        };
+                    }
+                } else {
+                    // Create
+                    const newJob = {
+                        id: Date.now(),
+                        title, dept, loc, type, status,
+                        date: new Date().toISOString().split('T')[0]
+                    };
+                    jobs.unshift(newJob);
+                }
                 saveToStorage();
-                renderJobs();
+                updateList();
                 modal.classList.add('hidden');
-
-                // Reset fields
-                titleInput.value = '';
-                deptInput.value = '';
-                locInput.value = '';
             } else {
                 alert('請填寫所有欄位');
             }
         };
 
         // Initial render
-        renderJobs();
+        updateList();
     </script>
 </body>
 </html>
